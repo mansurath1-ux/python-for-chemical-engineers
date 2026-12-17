@@ -24,10 +24,7 @@ OUT.mkdir(exist_ok=True)
 plt.rcParams.update({"figure.figsize": (6.4, 4.2), "axes.grid": True, "grid.alpha": 0.3})
 
 # ------------------------------------------------ 1. optimum design
-try:
-    x, y_PH, EP, res = optimize()
-except NotImplementedError as e:
-    raise SystemExit(f"Not ready yet -> {e}\nFinish Milestones 1-6 first (check with: pytest -v).")
+x, y_PH, EP, res = optimize()
 print(f"Optimum: conversion x = {x:.3f}, purge H2 fraction y_PH = {y_PH:.3f}")
 print(f"Economic potential = ${EP/1e6:.2f} M/yr\n")
 

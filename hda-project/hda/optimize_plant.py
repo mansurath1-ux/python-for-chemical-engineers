@@ -1,19 +1,10 @@
-"""Milestone 6 - Find the most profitable conversion and purge composition.
-
-Check your work with:  pytest -v -k m6
-"""
+"""Milestone 6 - Find the most profitable conversion and purge composition."""
 import numpy as np
 from scipy.optimize import minimize
 from .economics import economic_potential
 
 
 def optimize(x0=(0.70, 0.40)):
-    """Maximize economic_potential over (x, y_PH).
-
-    - SciPy minimizes, so minimize the NEGATIVE of EP.
-    - Divide EP by 1e6 inside the objective: optimizers like numbers near 1.
-    - Bounds: x in (0.40, 0.90), y_PH in (0.10, 0.90); method="L-BFGS-B".
-    Return (x_opt, y_opt, EP_opt_in_dollars_per_year, res).
-    Then try several different x0 values: do they all agree?
-    """
-    raise NotImplementedError("Milestone 6: write optimize()")
+    res = minimize(lambda u: -economic_potential(*u) / 1e6, x0,
+                   bounds=[(0.40, 0.90), (0.10, 0.90)], method="L-BFGS-B")
+    return res.x[0], res.x[1], -res.fun * 1e6, res

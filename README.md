@@ -1,5 +1,7 @@
 # Python for Chemical Engineers
 
+> 🔑 **You are on the `solution` branch.** `hda-project/hda/` contains the complete reference solution and all 14 tests pass. Switch back to `main` to work on your own version.
+
 A self-study course and a capstone design project: learning Python by solving
 real chemical engineering problems.
 

@@ -1,26 +1,24 @@
-"""Milestone 5 - Economic potential of the plant ($/yr).
-
-Check your work with:  pytest -v -k m5
-"""
+"""Milestone 5 - Economic potential of the plant ($/yr)."""
 from . import data as d
 from .balances import plant_flows, reactor_inlet
 from .reactor import reactor_volume
 
 
 def economic_potential(x, y_PH, detail=False):
-    """EP = revenues - costs, all in $/yr (multiply hourly values by d.HOURS).
-
-    + benzene sales      P_B  [kmol/h] * MW_B * PRICE_B
-    + fuel credit        purge gas (H2 + CH4) and diphenyl burned as fuel:
-                         (kmol/h * HHV [GJ/kmol]) * FUEL_PRICE
-    - fresh toluene      F_FT * MW_T * PRICE_T
-    - make-up gas        only its H2 is paid for: Y_FH*F_G * MW_H2 * PRICE_H2
-    - reactor            REACTOR_COST_50 * (V/50)**REACTOR_EXP * ANNUAL_FACTOR
-                         (V from reactor_volume - your Milestone 2!)
-    - compressor         COMP_COST * R_G          (already per year)
-    - toluene recycle    TOL_RECYCLE_COST * R_T   (already per year)
-
-    If detail=True return a dict containing "EP", every item above, "V" and
-    "T_out" (useful for the cost-breakdown chart); otherwise return EP only.
-    """
-    raise NotImplementedError("Milestone 5: write economic_potential(x, y_PH)")
+    fl = plant_flows(x, y_PH)
+    V, T_out = reactor_volume(reactor_inlet(fl, y_PH), x)
+    h = d.HOURS
+    benzene = d.P_B * d.MW["B"] * d.PRICE["B"] * h
+    toluene = fl["F_FT"] * d.MW["T"] * d.PRICE["T"] * h
+    gas = fl["F_G"] * d.Y_FH * d.MW["H2"] * d.PRICE["H2"] * h
+    fuel = (fl["P_G"] * (y_PH * d.HHV["H2"] + (1 - y_PH) * d.HHV["CH4"])
+            + fl["P_D"] * d.HHV["D"]) * d.FUEL_PRICE * h
+    reactor = d.REACTOR_COST_50 * (V / 50) ** d.REACTOR_EXP * d.ANNUAL_FACTOR
+    comp = d.COMP_COST * fl["R_G"]
+    tol = d.TOL_RECYCLE_COST * fl["R_T"]
+    EP = benzene + fuel - toluene - gas - reactor - comp - tol
+    if not detail:
+        return EP
+    return {"EP": EP, "benzene": benzene, "fuel": fuel, "toluene": -toluene,
+            "makeup_gas": -gas, "reactor": -reactor, "compressor": -comp,
+            "toluene_recycle": -tol, "V": V, "T_out": T_out, **fl}
