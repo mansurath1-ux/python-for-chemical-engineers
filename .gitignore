@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+hda-project/results/
+course/deck.html
+*.pyc

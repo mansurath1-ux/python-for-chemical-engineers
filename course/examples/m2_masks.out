@@ -1,0 +1,5 @@
+[False False False  True  True False False  True False]
+Readings over limit: [375 369 380]
+How many: 3
+First exceedance at hour 3
+Middle readings: [361 375 369 355 349]
